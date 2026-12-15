@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-6419-are-ubf
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ubfindustryrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-6419-are-ubf")
+  (:iri-base "https://itonami.cloud/ns/ubf-industry-rule-catalog#")
+
+  (class :ubf-industry-rule-catalog/UbfRegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:ubf-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :ubf-industry-rule-catalog/ruleId)
+    (:required [:ubf-industry-rule-catalog/ruleId :ubf-industry-rule-catalog/ruleTitle :ubf-industry-rule-catalog/ruleCategory :ubf-industry-rule-catalog/effectiveDate :ubf-industry-rule-catalog/isMandatory :ubf-industry-rule-catalog/revisionCount :ubf-industry-rule-catalog/memberBankId :ubf-industry-rule-catalog/governanceBodyId])
+    (:invariant "A UbfRegulatoryRule must be linked to exactly one active UbfGovernanceBody with jurisdiction over the rule category.")
+    (:meaning "Establishes that only the UBF GovernanceBody may issue or revoke regulatory rules."))
+
+  (class :ubf-industry-rule-catalog/UbfMemberBank
+    (:extends [:kotoba/Resource])
+    (:implements [:ubf-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :ubf-industry-rule-catalog/memberBankId)
+    (:required [:ubf-industry-rule-catalog/memberBankId :ubf-industry-rule-catalog/bankNameArabic :ubf-industry-rule-catalog/bankNameEnglish :ubf-industry-rule-catalog/membershipDate :ubf-industry-rule-catalog/isActive :ubf-industry-rule-catalog/tierLevel :ubf-industry-rule-catalog/complianceEventId :ubf-industry-rule-catalog/governanceBodyId])
+    (:invariant "All UbfComplianceEvent records linked to a UbfMemberBank remain accessible even if isActive becomes false.")
+    (:meaning "Ensures that a member bank's compliance history is preserved across membership transitions."))
+
+  (class :ubf-industry-rule-catalog/UbfComplianceEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:ubf-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :ubf-industry-rule-catalog/complianceEventId)
+    (:required [:ubf-industry-rule-catalog/complianceEventId :ubf-industry-rule-catalog/findingSeverity :ubf-industry-rule-catalog/eventDate :ubf-industry-rule-catalog/resolutionStatus :ubf-industry-rule-catalog/penaltyAmount :ubf-industry-rule-catalog/isResolved :ubf-industry-rule-catalog/ledgerEntryId])
+    (:invariant "Once a UbfAuditLedgerEntry is created with isVerified=true, no update action may alter its properties.")
+    (:meaning "Guarantees that audit ledger entries cannot be modified after creation."))
+
+  (class :ubf-industry-rule-catalog/UbfGovernanceBody
+    (:extends [:kotoba/Resource])
+    (:implements [:ubf-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :ubf-industry-rule-catalog/governanceBodyId)
+    (:required [:ubf-industry-rule-catalog/governanceBodyId :ubf-industry-rule-catalog/bodyName :ubf-industry-rule-catalog/jurisdictionScope :ubf-industry-rule-catalog/formedDate :ubf-industry-rule-catalog/memberCount :ubf-industry-rule-catalog/isActive])
+    (:invariant "A UbfComplianceEvent with penaltyAmount > 0 must have resolutionStatus set to escalated or remediated.")
+    (:meaning "Tracks monetary penalties assessed against member banks for compliance violations."))
+
+  (class :ubf-industry-rule-catalog/UbfAuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:ubf-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :ubf-industry-rule-catalog/ledgerEntryId)
+    (:required [:ubf-industry-rule-catalog/ledgerEntryId :ubf-industry-rule-catalog/actionType :ubf-industry-rule-catalog/actorId :ubf-industry-rule-catalog/timestamp :ubf-industry-rule-catalog/hashDigest :ubf-industry-rule-catalog/isVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit trail entry recording changes to rules, memberships, or compliance events."))
+
+  (relation :ubf-industry-rule-catalog/memberBankIssuedRules
+    (:from :ubf-industry-rule-catalog/UbfMemberBank)
+    (:to :ubf-industry-rule-catalog/UbfRegulatoryRule)
+    (:foreign-key :ubf-industry-rule-catalog/memberBankId))
+
+  (relation :ubf-industry-rule-catalog/complianceEventForBank
+    (:from :ubf-industry-rule-catalog/UbfComplianceEvent)
+    (:to :ubf-industry-rule-catalog/UbfMemberBank)
+    (:foreign-key :ubf-industry-rule-catalog/complianceEventId))
+
+  (relation :ubf-industry-rule-catalog/governanceBodyOverseesRules
+    (:from :ubf-industry-rule-catalog/UbfGovernanceBody)
+    (:to :ubf-industry-rule-catalog/UbfRegulatoryRule)
+    (:foreign-key :ubf-industry-rule-catalog/governanceBodyId))
+
+  (relation :ubf-industry-rule-catalog/auditLedgerRecordsEvent
+    (:from :ubf-industry-rule-catalog/UbfAuditLedgerEntry)
+    (:to :ubf-industry-rule-catalog/UbfComplianceEvent)
+    (:foreign-key :ubf-industry-rule-catalog/ledgerEntryId))
+
+  (relation :ubf-industry-rule-catalog/governanceBodyMembersBank
+    (:from :ubf-industry-rule-catalog/UbfGovernanceBody)
+    (:to :ubf-industry-rule-catalog/UbfMemberBank)
+    (:foreign-key :ubf-industry-rule-catalog/governanceBodyId))
+
+  (action :ubf-industry-rule-catalog/register-new-rule
+    (:target :ubf-industry-rule-catalog/UbfRegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new regulatory rule entry in the UBF catalog with mandatory metadata."))
+
+  (action :ubf-industry-rule-catalog/enroll-member-bank
+    (:target :ubf-industry-rule-catalog/UbfMemberBank)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add a new member bank to the federation with tier assignment and membership date."))
+
+  (action :ubf-industry-rule-catalog/log-compliance-finding
+    (:target :ubf-industry-rule-catalog/UbfComplianceEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a compliance audit finding against a member bank for a specific rule."))
+
+  (action :ubf-industry-rule-catalog/resolve-compliance-event
+    (:target :ubf-industry-rule-catalog/UbfComplianceEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compliance event as resolved and optionally record penalty assessment."))
+
+  (action :ubf-industry-rule-catalog/append-audit-entry
+    (:target :ubf-industry-rule-catalog/UbfAuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable audit ledger entry recording a change to any governed artifact."))
+
+)
