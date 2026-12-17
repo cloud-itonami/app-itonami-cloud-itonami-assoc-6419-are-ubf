@@ -1,5 +1,3 @@
-export { appendAuditEntry } from './actions/appendAuditEntry.js';
-export { enrollMemberBank } from './actions/enrollMemberBank.js';
-export { logComplianceFinding } from './actions/logComplianceFinding.js';
-export { registerNewRule } from './actions/registerNewRule.js';
-export { resolveComplianceEvent } from './actions/resolveComplianceEvent.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';

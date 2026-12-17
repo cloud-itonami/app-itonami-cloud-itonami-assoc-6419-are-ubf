@@ -1,21 +1,16 @@
-export {
-  appendAuditEntry,
-  enrollMemberBank,
-  logComplianceFinding,
-  registerNewRule,
-  resolveComplianceEvent,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  UbfAuditLedgerEntry,
-  UbfComplianceEvent,
-  UbfGovernanceBody,
-  UbfMemberBank,
-  UbfRegulatoryRule,
+  Assoc6419AreUbfConceptNode,
+  Assoc6419AreUbfCrosswalkEdge,
+  Assoc6419AreUbfReceipt,
+  Assoc6419AreUbfSchemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

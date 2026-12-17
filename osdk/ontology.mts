@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,272 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objUbfRegulatoryRule = defineObject({
-  apiName: "UbfRegulatoryRule",
-  displayName: "UBF Regulatory Rule",
-  pluralDisplayName: "UBF Regulatory Rules",
-  description: "A self-regulatory rule or circular issued by the UAE Banks Federation governing member bank conduct.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc6419AreUbfSchemeEntry = defineObject({
+  apiName: "Assoc6419AreUbfSchemeEntry",
+  displayName: "ASSOC-6419-ARE-UBF Scheme Entry",
+  pluralDisplayName: "ASSOC-6419-ARE-UBF Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-6419-ARE-UBF).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
-    ruleTitle: str(),
-    ruleCategory: str(),
-    effectiveDate: ts(),
-    isMandatory: bool(),
-    revisionCount: int(),
-    memberBankId: str(),
-    governanceBodyId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUbfMemberBank = defineObject({
-  apiName: "UbfMemberBank",
-  displayName: "UBF Member Bank",
-  pluralDisplayName: "UBF Member Banks",
-  description: "A licensed bank that is a member of the UAE Banks Federation.",
-  primaryKeyPropertyApiName: "memberBankId",
-  titlePropertyApiName: "memberBankId",
+export const objAssoc6419AreUbfConceptNode = defineObject({
+  apiName: "Assoc6419AreUbfConceptNode",
+  displayName: "ASSOC-6419-ARE-UBF Concept Node",
+  pluralDisplayName: "ASSOC-6419-ARE-UBF Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    memberBankId: str(),
-    bankNameArabic: str(),
-    bankNameEnglish: str(),
-    membershipDate: ts(),
-    isActive: bool(),
-    tierLevel: int(),
-    complianceEventId: str(),
-    governanceBodyId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUbfComplianceEvent = defineObject({
-  apiName: "UbfComplianceEvent",
-  displayName: "UBF Compliance Event",
-  pluralDisplayName: "UBF Compliance Events",
-  description: "An audit or compliance finding against a member bank regarding a specific regulatory rule.",
-  primaryKeyPropertyApiName: "complianceEventId",
-  titlePropertyApiName: "complianceEventId",
+export const objAssoc6419AreUbfCrosswalkEdge = defineObject({
+  apiName: "Assoc6419AreUbfCrosswalkEdge",
+  displayName: "ASSOC-6419-ARE-UBF Crosswalk Edge",
+  pluralDisplayName: "ASSOC-6419-ARE-UBF Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-6419-ARE-UBF concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    complianceEventId: str(),
-    findingSeverity: str(),
-    eventDate: ts(),
-    resolutionStatus: str(),
-    penaltyAmount: dbl(),
-    isResolved: bool(),
-    ledgerEntryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUbfGovernanceBody = defineObject({
-  apiName: "UbfGovernanceBody",
-  displayName: "UBF Governance Body",
-  pluralDisplayName: "UBF Governance Bodys",
-  description: "A committee or board within the UAE Banks Federation responsible for rule-making and oversight.",
-  primaryKeyPropertyApiName: "governanceBodyId",
-  titlePropertyApiName: "governanceBodyId",
+export const objAssoc6419AreUbfReceipt = defineObject({
+  apiName: "Assoc6419AreUbfReceipt",
+  displayName: "ASSOC-6419-ARE-UBF Yataverse Receipt",
+  pluralDisplayName: "ASSOC-6419-ARE-UBF Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-6419-ARE-UBF.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    governanceBodyId: str(),
-    bodyName: str(),
-    jurisdictionScope: str(),
-    formedDate: ts(),
-    memberCount: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUbfAuditLedgerEntry = defineObject({
-  apiName: "UbfAuditLedgerEntry",
-  displayName: "UBF Audit Ledger Entry",
-  pluralDisplayName: "UBF Audit Ledger Entrys",
-  description: "An immutable audit trail entry recording changes to rules, memberships, or compliance events.",
-  primaryKeyPropertyApiName: "ledgerEntryId",
-  titlePropertyApiName: "ledgerEntryId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    ledgerEntryId: str(),
-    actionType: str(),
-    actorId: str(),
-    timestamp: ts(),
-    hashDigest: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkMemberBankIssuedRules = defineLink({
-  apiName: "memberBankIssuedRules",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objUbfMemberBank,
+    object: objAssoc6419AreUbfSchemeEntry,
     metadata: {
-      apiName: "issuedRules",
-      displayName: "issuedRules",
-      pluralDisplayName: "issuedRules",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUbfRegulatoryRule,
+    object: objAssoc6419AreUbfConceptNode,
     metadata: {
-      apiName: "issuingBanks",
-      displayName: "issuingBanks",
-      pluralDisplayName: "issuingBanks",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "memberBankId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkComplianceEventForBank = defineLink({
-  apiName: "complianceEventForBank",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objUbfComplianceEvent,
+    object: objAssoc6419AreUbfConceptNode,
     metadata: {
-      apiName: "relatedBanks",
-      displayName: "relatedBanks",
-      pluralDisplayName: "relatedBanks",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUbfMemberBank,
+    object: objAssoc6419AreUbfCrosswalkEdge,
     metadata: {
-      apiName: "complianceEvents",
-      displayName: "complianceEvents",
-      pluralDisplayName: "complianceEvents",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "complianceEventId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkGovernanceBodyOverseesRules = defineLink({
-  apiName: "governanceBodyOverseesRules",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objUbfGovernanceBody,
+    object: objAssoc6419AreUbfSchemeEntry,
     metadata: {
-      apiName: "overseenRules",
-      displayName: "overseenRules",
-      pluralDisplayName: "overseenRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUbfRegulatoryRule,
+    object: objAssoc6419AreUbfReceipt,
     metadata: {
-      apiName: "overseeingBodies",
-      displayName: "overseeingBodies",
-      pluralDisplayName: "overseeingBodies",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "governanceBodyId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkAuditLedgerRecordsEvent = defineLink({
-  apiName: "auditLedgerRecordsEvent",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc6419AreUbfToRepositoryAnchor",
   one: {
-    object: objUbfAuditLedgerEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "recordedEvents",
-      displayName: "recordedEvents",
-      pluralDisplayName: "recordedEvents",
+      apiName: "assoc6419AreUbfGovernedRecords",
+      displayName: "assoc6419AreUbfGovernedRecords",
+      pluralDisplayName: "assoc6419AreUbfGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUbfComplianceEvent,
+    object: objAssoc6419AreUbfSchemeEntry,
     metadata: {
-      apiName: "auditEntries",
-      displayName: "auditEntries",
-      pluralDisplayName: "auditEntries",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ledgerEntryId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkGovernanceBodyMembersBank = defineLink({
-  apiName: "governanceBodyMembersBank",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc6419AreUbfToCanonicalParent",
   one: {
-    object: objUbfGovernanceBody,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "representedBanks",
-      displayName: "representedBanks",
-      pluralDisplayName: "representedBanks",
+      apiName: "assoc6419AreUbfSchemeItems",
+      displayName: "assoc6419AreUbfSchemeItems",
+      pluralDisplayName: "assoc6419AreUbfSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUbfMemberBank,
+    object: objAssoc6419AreUbfSchemeEntry,
     metadata: {
-      apiName: "governanceBodies",
-      displayName: "governanceBodies",
-      pluralDisplayName: "governanceBodies",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "governanceBodyId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterNewRule = defineCreateObjectAction({
-  objectType: objUbfRegulatoryRule,
-  apiName: "register-new-rule",
-  displayName: "Register New Rule",
-  description: "Create a new regulatory rule entry in the UBF catalog with mandatory metadata.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc6419AreUbfSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-6419-ARE-UBF scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    ruleId: reqStr(),
-    ruleTitle: reqStr(),
-    ruleCategory: reqStr(),
-    effectiveDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -303,17 +363,17 @@ export const actionRegisterNewRule = defineCreateObjectAction({
   },
 });
 
-export const actionEnrollMemberBank = defineCreateObjectAction({
-  objectType: objUbfMemberBank,
-  apiName: "enroll-member-bank",
-  displayName: "Enroll Member Bank",
-  description: "Add a new member bank to the federation with tier assignment and membership date.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc6419AreUbfConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-6419-ARE-UBF concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    memberBankId: reqStr(),
-    bankNameArabic: reqStr(),
-    bankNameEnglish: reqStr(),
-    membershipDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -322,55 +382,17 @@ export const actionEnrollMemberBank = defineCreateObjectAction({
   },
 });
 
-export const actionLogComplianceFinding = defineCreateObjectAction({
-  objectType: objUbfComplianceEvent,
-  apiName: "log-compliance-finding",
-  displayName: "Log Compliance Finding",
-  description: "Record a compliance audit finding against a member bank for a specific rule.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc6419AreUbfCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-6419-ARE-UBF.",
   status: "active",
   parameterConfiguration: {
-    complianceEventId: reqStr(),
-    findingSeverity: reqStr(),
-    eventDate: reqTs(),
-    resolutionStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionResolveComplianceEvent = defineCreateObjectAction({
-  objectType: objUbfComplianceEvent,
-  apiName: "resolve-compliance-event",
-  displayName: "Resolve Compliance Event",
-  description: "Mark a compliance event as resolved and optionally record penalty assessment.",
-  status: "active",
-  parameterConfiguration: {
-    complianceEventId: reqStr(),
-    findingSeverity: reqStr(),
-    eventDate: reqTs(),
-    resolutionStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendAuditEntry = defineCreateObjectAction({
-  objectType: objUbfAuditLedgerEntry,
-  apiName: "append-audit-entry",
-  displayName: "Append Audit Entry",
-  description: "Append an immutable audit ledger entry recording a change to any governed artifact.",
-  status: "active",
-  parameterConfiguration: {
-    ledgerEntryId: reqStr(),
-    actionType: reqStr(),
-    actorId: reqStr(),
-    timestamp: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
