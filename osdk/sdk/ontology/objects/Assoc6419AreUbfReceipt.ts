@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { UbfComplianceEvent } from './UbfComplianceEvent.js';
+import type { Assoc6419AreUbfSchemeEntry } from './Assoc6419AreUbfSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace UbfAuditLedgerEntry {
+export namespace Assoc6419AreUbfReceipt {
   export type PropertyKeys =
-    | 'actionType'
-    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hashDigest'
-    | 'isVerified'
-    | 'ledgerEntryId'
-    | 'timestamp'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly recordedEvents: UbfComplianceEvent.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Assoc6419AreUbfSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActionType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actionType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ActorId'
-     */
-    readonly actorId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +70,39 @@ export namespace UbfAuditLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'HashDigest'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hashDigest: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'ReceiptId'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'LedgerEntryId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ledgerEntryId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Timestamp'
+     *   display name: 'RootCid'
      */
-    readonly timestamp: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace UbfAuditLedgerEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<UbfAuditLedgerEntry, UbfAuditLedgerEntry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Assoc6419AreUbfReceipt, Assoc6419AreUbfReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof UbfAuditLedgerEntry.Props = keyof UbfAuditLedgerEntry.Props,
-  > = $Osdk.Instance<UbfAuditLedgerEntry, OPTIONS, K>;
+    K extends keyof Assoc6419AreUbfReceipt.Props = keyof Assoc6419AreUbfReceipt.Props,
+  > = $Osdk.Instance<Assoc6419AreUbfReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof UbfAuditLedgerEntry.Props = keyof UbfAuditLedgerEntry.Props,
+    K extends keyof Assoc6419AreUbfReceipt.Props = keyof Assoc6419AreUbfReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface UbfAuditLedgerEntry extends $ObjectTypeDefinition {
+export interface Assoc6419AreUbfReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'UbfAuditLedgerEntry';
-  primaryKeyApiName: 'ledgerEntryId';
+  apiName: 'Assoc6419AreUbfReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: UbfAuditLedgerEntry.ObjectSet;
-    props: UbfAuditLedgerEntry.Props;
-    linksType: UbfAuditLedgerEntry.Links;
-    strictProps: UbfAuditLedgerEntry.StrictProps;
-    requiredProps: 'ledgerEntryId';
-    apiName: 'UbfAuditLedgerEntry';
-    description: 'An immutable audit trail entry recording changes to rules, memberships, or compliance events.';
-    displayName: 'UBF Audit Ledger Entry';
+    objectSet: Assoc6419AreUbfReceipt.ObjectSet;
+    props: Assoc6419AreUbfReceipt.Props;
+    linksType: Assoc6419AreUbfReceipt.Links;
+    strictProps: Assoc6419AreUbfReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Assoc6419AreUbfReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ASSOC-6419-ARE-UBF.';
+    displayName: 'ASSOC-6419-ARE-UBF Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,24 @@ export interface UbfAuditLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      recordedEvents: $ObjectMetadata.Link<UbfComplianceEvent, true>;
+      schemeEntry: $ObjectMetadata.Link<Assoc6419AreUbfSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ledgerEntryId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActionType'
+       *   display name: 'CanonicalTargetId'
        */
-      actionType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ActorId'
-       */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +205,39 @@ export interface UbfAuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HashDigest'
+       *   display name: 'OntologyVerificationState'
        */
-      hashDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'ReceiptId'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LedgerEntryId'
+       *   display name: 'RepositoryAnchorId'
        */
-      ledgerEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Timestamp'
+       *   display name: 'RootCid'
        */
-      timestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface UbfAuditLedgerEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.UbfAuditLedgerEntry';
+    rid: 'ri.Assoc6419AreUbfReceipt';
     status: 'ACTIVE';
-    titleProperty: 'ledgerEntryId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const UbfAuditLedgerEntry = {
+export const Assoc6419AreUbfReceipt = {
   type: 'object',
-  apiName: 'UbfAuditLedgerEntry',
+  apiName: 'Assoc6419AreUbfReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ledgerEntryId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.UbfAuditLedgerEntry',
+    rid: 'ri.Assoc6419AreUbfReceipt',
   },
-} satisfies UbfAuditLedgerEntry & { internalDoNotUseMetadata: { rid: string } } as UbfAuditLedgerEntry;
+} satisfies Assoc6419AreUbfReceipt & { internalDoNotUseMetadata: { rid: string } } as Assoc6419AreUbfReceipt;
